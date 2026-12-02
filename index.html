@@ -4440,13 +4440,15 @@ const INCOMING_EVENTS = [
           gameState.playerGaveUpImmunityThisCouncil &&
           gameState.playerGaveUpImmunityThisCouncil.day === gameState.day
         ) {
-          let opportunityMult = 1.35;
-
-          if (hasPersonality(voter, "opportuniste")) opportunityMult = 1.55;
-          else if (hasPersonality(voter, "manipulateur")) opportunityMult = 1.50;
-          else if (hasPersonality(voter, "discret")) opportunityMult = 1.30;
-          else if (hasPersonality(voter, "loyalParano")) opportunityMult = 1.25;
-          else if (hasPersonality(voter, "rassembleur")) opportunityMult = 1.22;
+          const voterStats = voter.stats || {};
+          const opportunityMult = clamp(
+            1.12
+              + (Number(voterStats.intelligenceStrategique || 4) - 1) * 0.035
+              + (Number(voterStats.persuasion || 4) - 1) * 0.012
+              + (7 - Number(voterStats.loyaute || 4)) * 0.018,
+            1.12,
+            1.48
+          );
 
           const protectedSocially = shareAlliance(voter.id, target.id) || getRelation(voter.id, target.id) >= 6;
           if (protectedSocially) {
@@ -4609,26 +4611,28 @@ const INCOMING_EVENTS = [
       // et interprétables ; ils servent de couche de décision au-dessus des
       // relations, alliances, mémoire et du moteur de vote déjà existants.
       function botGoalProfile(bot) {
-        const s = bot.stats || {};
-        const goals = { survival: 50, control: 35, loyalty: 35, threatRemoval: 45, social: 35, challenge: 20 };
-        if (hasPersonality(bot, "opportuniste")) {
-          goals.survival += 20; goals.control += 18; goals.loyalty -= 18; goals.threatRemoval += 8;
-        }
-        if (hasPersonality(bot, "loyalParano")) {
-          goals.loyalty += 25; goals.survival += 10; goals.control -= 5;
-        }
-        if (hasPersonality(bot, "rassembleur")) {
-          goals.social += 22; goals.loyalty += 12; goals.control += 5;
-        }
-        if (hasPersonality(bot, "manipulateur")) {
-          goals.control += 25; goals.threatRemoval += 10;
-        }
-        if ((s.intelligenceStrategique || 4) >= 6) goals.control += 12;
-        if ((s.capitalSocial || 4) >= 6) goals.social += 12;
-        if ((s.loyaute || 4) >= 6) goals.loyalty += 10;
-        if ((s.threatManagement || 4) >= 6) goals.survival += 8;
-        if ((s.capitalSocial || 4) >= 6 && (s.persuasion || 4) >= 5) goals.control += 8;
-        return goals;
+        // Les priorités sont calculées directement à partir des statistiques :
+        // aucun archétype/personnalité ne donne de bonus fixe au bot.
+        const s = bot && bot.stats ? bot.stats : {};
+        const stat = (key, fallback = 4) => clamp(Number(s[key] || fallback), 1, 7);
+        const strategy = stat("intelligenceStrategique");
+        const social = stat("capitalSocial");
+        const persuasion = stat("persuasion");
+        const loyalty = stat("loyaute");
+        const threatManagement = stat("threatManagement");
+        const reading = stat("lectureDesAutres");
+        const challengeAverage = (
+          stat("statique") + stat("aquatique") + stat("terrestre") + stat("puzzle")
+        ) / 4;
+
+        return {
+          survival: 28 + threatManagement * 5 + reading * 2.5 + strategy * 1.5,
+          control: 12 + strategy * 7 + persuasion * 2.5 + social * 1.5,
+          loyalty: 8 + loyalty * 10,
+          threatRemoval: 12 + strategy * 5 + persuasion * 1.5 + (7 - loyalty) * 2,
+          social: 10 + social * 7 + persuasion * 3,
+          challenge: 8 + challengeAverage * 8
+        };
       }
 
       function ensureBotMinds() {
@@ -4757,12 +4761,17 @@ const INCOMING_EVENTS = [
       }
 
       function endgameThreatReactionMultiplier(bot, target) {
-        let mult = 1;
-        if (hasPersonality(bot, "opportuniste")) mult *= 1.28;
-        else if (hasPersonality(bot, "manipulateur")) mult *= 1.18;
-        else if (hasPersonality(bot, "loyalParano")) mult *= 0.82;
-        else if (hasPersonality(bot, "rassembleur")) mult *= 0.76;
-        else if (hasPersonality(bot, "discret")) mult *= 0.88;
+        const s = (bot && bot.stats) || {};
+        const strategy = Number(s.intelligenceStrategique || 4);
+        const persuasion = Number(s.persuasion || 4);
+        const loyalty = Number(s.loyaute || 4);
+        // Un bot plus stratège/persuasif réagit davantage à une menace ;
+        // une forte loyauté tempère cette réaction, sans la bloquer.
+        let mult = clamp(
+          0.78 + strategy * 0.035 + persuasion * 0.018 + (7 - loyalty) * 0.018,
+          0.82,
+          1.28
+        );
 
         const rel = getRelation(bot.id, target.id);
         const trust = trustToward(bot.id, target.id);
@@ -4847,9 +4856,9 @@ const INCOMING_EVENTS = [
         const persuasion = (initiator.stats && initiator.stats.persuasion) || 4;
         const receiverRead = perceivedEndgameThreat(receiver, target, living);
         let chance = 0.10 + stage * 0.22 + Math.max(0, strategy - 4) * 0.025 + Math.max(0, persuasion - 4) * 0.02;
-        if (hasPersonality(initiator, "manipulateur")) chance += 0.10;
-        if (hasPersonality(initiator, "opportuniste")) chance += 0.07;
-        if (hasPersonality(initiator, "rassembleur")) chance += 0.05;
+        chance += Math.max(0, strategy - 4) * 0.012;
+        chance += Math.max(0, persuasion - 4) * 0.010;
+        chance += Math.max(0, ((initiator.stats && initiator.stats.capitalSocial) || 4) - 4) * 0.008;
         if (receiverRead >= 68) chance += 0.08;
         if (shareAlliance(initiator.id, target.id) || getRelation(initiator.id, target.id) >= 6) chance *= 0.45;
         if (shareAlliance(receiver.id, target.id) || getRelation(receiver.id, target.id) >= 6) chance *= 0.45;
@@ -4878,6 +4887,54 @@ const INCOMING_EVENTS = [
         }
         recordMemory(initiator.id, { type:"endgame_threat_coalition", withId:receiver.id, targetId:target.id });
         recordMemory(receiver.id, { type:"endgame_threat_warning", withId:initiator.id, targetId:target.id });
+      }
+
+      // Projection des chances au Jury : estimation imparfaite fondée uniquement
+      // sur les relations, les rancunes et les signaux publics du parcours.
+      // Les jurés déjà éliminés comptent davantage que les joueurs encore en course,
+      // dont la présence au Jury reste hypothétique. Aucune réponse FTC future ni
+      // aucun score caché de move n'est consulté.
+      function estimateBotJuryEdge(bot, target, pool = null) {
+        if (!gameState || !gameState.merged || !bot || !target || bot.id === target.id) return 0;
+
+        const candidates = new Map();
+        (gameState.jury || []).forEach(juror => {
+          if (juror && juror.id && juror.id !== bot.id && juror.id !== target.id) {
+            candidates.set(juror.id, { juror, weight: 1 });
+          }
+        });
+        (gameState.participants || []).forEach(juror => {
+          if (juror && juror.id && juror.id !== bot.id && juror.id !== target.id && !juror.eliminated) {
+            if (!candidates.has(juror.id)) candidates.set(juror.id, { juror, weight: 0.45 });
+          }
+        });
+
+        if (!candidates.size) return 0;
+
+        const botResume = observableEndgameThreatScore(bot, pool || gameState.participants) / 100;
+        const targetResume = observableEndgameThreatScore(target, pool || gameState.participants) / 100;
+        let projectedMargin = 0;
+        let totalWeight = 0;
+
+        candidates.forEach(({ juror, weight }) => {
+          const jurorStrategy = clamp(Number(juror.stats && juror.stats.intelligenceStrategique || 4), 1, 7);
+          const strategyRecognition = 0.65 + jurorStrategy * 0.10;
+          const botSocial = getRelation(juror.id, bot.id) - grudgeWeight(juror.id, bot.id) * 0.65;
+          const targetSocial = getRelation(juror.id, target.id) - grudgeWeight(juror.id, target.id) * 0.65;
+          const botCase = botSocial + botResume * 2.5 * strategyRecognition;
+          const targetCase = targetSocial + targetResume * 2.5 * strategyRecognition;
+
+          // Un écart social d'au moins trois points pèse fortement dans le vote réel ;
+          // on le conserve ici comme signal, sans transformer la projection en certitude.
+          const relationGap = getRelation(juror.id, bot.id) - getRelation(juror.id, target.id);
+          let edge = Math.tanh((botCase - targetCase) / 2.2);
+          if (Math.abs(relationGap) >= 3) edge = edge * 0.55 + Math.sign(relationGap) * 0.45;
+
+          projectedMargin += edge * weight;
+          totalWeight += weight;
+        });
+
+        return totalWeight ? clamp(projectedMargin / totalWeight, -1, 1) : 0;
       }
 
       function botTargetScore(bot, target, pool) {
@@ -4926,6 +4983,12 @@ const INCOMING_EVENTS = [
         const previousTargets = (votesGivenBy[bot.id] || []).filter(v => v.targetId === target.id).length;
         score += previousHits * (2 + strategy * 0.35);
         score -= previousTargets * 1.5;
+        const betrayalSuspicion = Number(
+          gameState.botKnowledge && gameState.botKnowledge[bot.id]
+            && gameState.botKnowledge[bot.id].betrayalSuspicion
+            && gameState.botKnowledge[bot.id].betrayalSuspicion[target.id] || 0
+        );
+        if (shareAlliance(bot.id, target.id)) score += Math.max(0, betrayalSuspicion - 30) * (strategy / 90);
 
         // Après la Merge, les bots qui veulent gagner pensent davantage au niveau
         // de menace global qu'à la simple survie immédiate. Le Threat Management
@@ -4934,6 +4997,17 @@ const INCOMING_EVENTS = [
         if (phase === "merge") {
           score += Math.max(0, 5 - threat) * (goals.control / 14);
           if ((target.stats && target.stats.capitalSocial || 4) >= 6) score += goals.threatRemoval / 28;
+        }
+
+        // Projection FTC dès la Merge : le bot cherche aussi à conserver les
+        // adversaires qu'il pense pouvoir battre au Jury et à sortir ceux qui le
+        // devanceraient probablement. La qualité de cette lecture dépend de ses
+        // statistiques, mais les jurés futurs restent incertains.
+        if (phase === "merge") {
+          const juryEdge = estimateBotJuryEdge(bot, target, pool);
+          const reading = Number((bot.stats && bot.stats.lectureDesAutres) || 4);
+          const juryReasoning = clamp(0.65 + strategy * 0.055 + reading * 0.045, 0.75, 1.35);
+          score -= juryEdge * 5.5 * juryReasoning;
         }
 
         // Menace de fin de partie : à partir du Final 8, un bot peut commencer
@@ -4956,13 +5030,16 @@ const INCOMING_EVENTS = [
           gameState.playerGaveUpImmunityThisCouncil &&
           gameState.playerGaveUpImmunityThisCouncil.day === gameState.day
         ) {
-          let opportunityScore = 5;
-
-          if (hasPersonality(bot, "opportuniste")) opportunityScore = 9;
-          else if (hasPersonality(bot, "manipulateur")) opportunityScore = 8;
-          else if (hasPersonality(bot, "discret")) opportunityScore = 4;
-          else if (hasPersonality(bot, "loyalParano")) opportunityScore = 3.5;
-          else if (hasPersonality(bot, "rassembleur")) opportunityScore = 3;
+          const persuasion = Number((bot.stats && bot.stats.persuasion) || 4);
+          const loyalty = Number((bot.stats && bot.stats.loyaute) || 4);
+          const opportunityScore = clamp(
+            2.5
+              + strategy * 0.55
+              + persuasion * 0.22
+              + (7 - loyalty) * 0.35,
+            4,
+            9
+          );
 
           if (shareAlliance(bot.id, target.id) || rel >= 6) {
             opportunityScore *= 0.35;
@@ -4984,8 +5061,10 @@ const INCOMING_EVENTS = [
             if (target.id === voteIntent.targetId) {
               let support = 0.6 + Math.max(0, relToPlayer - 3) * 0.55 + Math.max(0, trustPlayer - 4) * 0.45;
               if (shareAlliance(bot.id, player.id)) support += 1.5;
-              if (hasPersonality(bot, "loyalParano") && trustPlayer >= 6) support += 1.0;
-              if (hasPersonality(bot, "opportuniste")) support *= 0.75;
+              const loyaltyStat = Number((bot.stats && bot.stats.loyaute) || 4);
+              const strategyStat = Number((bot.stats && bot.stats.intelligenceStrategique) || 4);
+              if (trustPlayer >= 6) support += Math.max(0, loyaltyStat - 4) * 0.22;
+              support *= clamp(1.08 - Math.max(0, strategyStat - 4) * 0.025, 0.88, 1.08);
               score += support * confidenceFactor;
             }
             // Si le joueur a confié qu'il veut sortir quelqu'un que le bot protège,
@@ -5007,7 +5086,7 @@ const INCOMING_EVENTS = [
             const confidenceFactor = clamp((idolInfo.confidence || 60) / 100, 0.4, 1);
             const relToPlayer = getRelation(bot.id, player.id);
             const trustPlayer = trustToward(bot.id, player.id);
-            if ((relToPlayer <= 3 || trustPlayer <= 3) && (strategy >= 5 || hasPersonality(bot, "opportuniste") || hasPersonality(bot, "manipulateur"))) {
+            if ((relToPlayer <= 3 || trustPlayer <= 3) && strategy >= 4) {
               // Un stratège hostile peut préférer préparer un blindside avant que l'idole
               // ne devienne trop dangereuse ; cela compense partiellement l'évitement
               // naturel des cibles soupçonnées de posséder une idole.
@@ -5034,7 +5113,7 @@ const INCOMING_EVENTS = [
               if (claimBad && playerFriendly) score += 2.0 * confidenceFactor;
             }
             if (target.isPlayer) {
-              if (claimClose && relToOther >= relToPlayer + 2 && (strategy >= 5 || hasPersonality(bot, "opportuniste"))) {
+              if (claimClose && relToOther >= relToPlayer + 2 && strategy >= 4) {
                 score += 2.2 * confidenceFactor;
               }
               if (claimBad && relToOther >= 6 && relToOther >= relToPlayer + 2) {
@@ -5070,6 +5149,7 @@ const INCOMING_EVENTS = [
           if ((votesReceivedBy[bot.id] || []).some(v => v.voterId === best.target.id)) reasons.push("a déjà voté contre moi");
           if (!shareAlliance(bot.id, best.target.id)) reasons.push("hors de mon bloc");
           if (endgameThreatStageFactor(gameState.participants.length) > 0 && perceivedEndgameThreat(bot, best.target, gameState.participants) >= 60) reasons.push("menace de fin de partie");
+          if (gameState.merged && estimateBotJuryEdge(bot, best.target, pool) <= -0.25) reasons.push("risque de perdre face à lui au Jury");
           mind.targetReason = reasons.slice(0, 2).join(" + ") || "cible stratégique";
           mind.lastUpdatedDay = gameState.day;
           const planChanged = oldTarget !== mind.currentTarget || !mind.plan || mind.plan.targetId !== mind.currentTarget;
@@ -5229,6 +5309,7 @@ const INCOMING_EVENTS = [
           gameState.botKnowledge[bot.id] = {
             idolSuspicion: {},
             targetSuspicion: {},
+            betrayalSuspicion: {},
             allianceKnowledge: {},
             informationLog: [],
             playerReveals: [],
@@ -5396,6 +5477,22 @@ const INCOMING_EVENTS = [
           targetBelief += (read - 4) * 4;
           targetBelief += Math.random() * 10 - 5;
           setBotBelief(bot, "targetSuspicion", other.id, targetBelief, "lecture de la situation");
+
+          // Soupçon de trahison fondé uniquement sur des indices observables.
+          const priorBetrayalSuspicion = Number(k.betrayalSuspicion[other.id] || 0);
+          const publicVotesAgainstMe = previousVotes;
+          const isAlly = shareAlliance(bot.id, other.id);
+          const loyaltyTrustGap = Math.max(0, 4 - trust);
+          const relationshipTension = Math.max(0, 4 - rel);
+          const alternativeAlliances = alliancesOf(other.id).filter(al => !al.memberIds.includes(bot.id)).length;
+          let betrayalBelief = priorBetrayalSuspicion * 0.72;
+          betrayalBelief += publicVotesAgainstMe * (isAlly ? 28 : 18);
+          betrayalBelief += loyaltyTrustGap * (isAlly ? 6 : 3);
+          betrayalBelief += relationshipTension * 3;
+          betrayalBelief += Math.min(12, alternativeAlliances * 4);
+          betrayalBelief += (read - 4) * 2.5;
+          betrayalBelief += Math.random() * 12 - 6;
+          setBotBelief(bot, "betrayalSuspicion", other.id, betrayalBelief, "indices observables de déloyauté");
 
           // Soupçon d'idole : on ne révèle jamais directement la possession réelle
           // d'un autre bot. Les signaux connus sont volontairement faibles.
@@ -7000,11 +7097,10 @@ const INCOMING_EVENTS = [
           // peut décider de fouiller le camp si une idole cachée y est encore présente.
           simulateBotIdolSearches(teamBots);
 
-          // 1) Quelques rapprochements/frictions sociales aléatoires entre bots du même camp.
-          // personnalité : un Rassembleur du camp tente une tentative de plus (biais
-          // fort vers les actions sociales) — tiré une fois par camp, pas par bot.
-          const rassembleurOnTeam = teamBots.some((b) => hasPersonality(b, "rassembleur"));
-          const bondAttempts = 1 + Math.floor(Math.random() * 2) + (rassembleurOnTeam ? 1 : 0);
+          // 1) Quelques rapprochements/frictions sociales entre bots du même camp.
+          // Le volume reste collectif et aléatoire : les profils statistiques influencent
+          // la réussite, pas une étiquette de personnalité.
+          const bondAttempts = 1 + Math.floor(Math.random() * 2);
           for (let i = 0; i < bondAttempts; i++) {
             const a = teamBots[Math.floor(Math.random() * teamBots.length)];
             const others = teamBots.filter((b) => b.id !== a.id);
@@ -7041,13 +7137,11 @@ const INCOMING_EVENTS = [
                 // "b" perçu comme trop menaçant (threatManagement haut) face au
                 // capital social de "a" : accroche typique de jalousie/rivalité.
                 const jealousy = ((b.stats && b.stats.threatManagement) || 4) - ((a.stats && a.stats.capitalSocial) || 4);
-                // personnalité : un Discret impliqué (comme "a" ou "b") passe
-                // largement sous le radar — tensions à son sujet bien plus rares.
-                // Un Manipulateur impliqué attise au contraire un peu plus la
-                // discorde ambiante (à défaut d'un système de rumeurs bot-bot dédié).
-                const discretShield = (hasPersonality(a, "discret") || hasPersonality(b, "discret")) ? -20 : 0;
-                const manipulateurStir = (hasPersonality(a, "manipulateur") || hasPersonality(b, "manipulateur")) ? 10 : 0;
-                const chance = clamp(15 + jealousy * 6 - (rel - 4) * 5 + discretShield + manipulateurStir, 3, 65);
+                const aStats = a.stats || {};
+                const bStats = b.stats || {};
+                const camouflage = ((Number(aStats.threatManagement || 4) + Number(bStats.threatManagement || 4)) / 2 - 4) * 2;
+                const socialFriction = ((Number(aStats.mensonge || 4) + Number(bStats.mensonge || 4)) / 2 - 4) * 1.5;
+                const chance = clamp(15 + jealousy * 6 - (rel - 4) * 5 - camouflage + socialFriction, 3, 65);
                 if (Math.random() * 100 < chance) adjustRelation(a.id, b.id, -1);
               }
             }
@@ -7055,10 +7149,12 @@ const INCOMING_EVENTS = [
 
           // 2) Tentatives de création/agrandissement d'alliance entre bots déjà proches.
           teamBots.forEach((a) => {
-            // personnalité : un Rassembleur cherche activement à remplir son quota
-            // d'alliances (jusqu'au plafond) — tente sa chance nettement plus souvent.
-            const attemptThreshold = hasPersonality(a, "rassembleur") ? 0.6 : 0.35;
-            if (Math.random() > attemptThreshold) return; // pas tous les bots ne tentent pas ça chaque phase
+            const aStats = a.stats || {};
+            const attemptThreshold = clamp(
+              0.16 + Number(aStats.capitalSocial || 4) * 0.035 + Number(aStats.persuasion || 4) * 0.02,
+              0.22, 0.58
+            );
+            if (Math.random() > attemptThreshold) return; // tous les bots ne tentent pas cela à chaque phase
             if (alliancesOf(a.id).length >= ALLIANCE_CAP) return; // a est déjà au plafond
             const closeOnes = teamBots.filter(
               (b) => b.id !== a.id
@@ -7135,75 +7231,69 @@ const INCOMING_EVENTS = [
                 const avgRelation = others.reduce((sum, id) => sum + getRelation(id, memberId), 0) / others.length;
                 const currentTrust = allianceTrustOf(al, memberId);
                 const drift = avgRelation > currentTrust ? 1 : avgRelation < currentTrust ? -1 : 0;
-                // personnalité : la confiance d'alliance d'un Opportuniste s'érode
-                // plus vite — sa loyauté perçue bouge plus facilement dans les deux
-                // sens que celle d'un bot au profil stable.
                 const memberBot = teamBots.find((t) => t.id === memberId);
-                const driftChance = memberBot && hasPersonality(memberBot, "opportuniste") ? 0.5 : 0.3;
+                const memberLoyalty = Number((memberBot && memberBot.stats && memberBot.stats.loyaute) || 4);
+                const driftChance = clamp(0.18 + (7 - memberLoyalty) * 0.045, 0.18, 0.45);
                 if (drift && Math.random() < driftChance) {
                   setAllianceTrust(al, memberId, currentTrust + drift);
                 }
               });
             });
 
-          // 4) Trahisons planifiées — un bot suffisamment stratège peut préméditer un
-          // vote contre l'un de ses propres alliés avant même le Conseil, plutôt que
-          // de simplement en subir la coordination collective (cf.
-          // simulateBotAllianceCoordination) ou l'y suivre passivement. Deux motifs :
-          // un allié périphérique jugé sacrifiable (confiance basse), ou un allié
-          // devenu trop menaçant (threat management élevé). Reste rare — sinon les
-          // alliances s'effondreraient sans arrêt — et le plan n'est exécuté au
-          // Conseil qu'avec une probabilité elle-même limitée (cf. resolveCouncil).
+          // 4) Trahisons planifiées : tous les bots peuvent envisager de trahir,
+          // mais la décision dépend de leurs statistiques et de l'importance stratégique
+          // de l'occasion. Une forte loyauté rend la trahison très difficile, jamais impossible.
           gameState.betrayalPlans = gameState.betrayalPlans || {};
           teamBots.forEach((a) => {
-            if (gameState.betrayalPlans[a.id]) return; // déjà décidé plus tôt ce jour-ci
-            // personnalité : l'Opportuniste envisage une trahison avec un profil
-            // stratégique bien plus faible (moins besoin d'être un grand calculateur
-            // pour saisir sa chance) et y pense beaucoup plus souvent qu'un bot lambda.
-            const isOpportuniste = hasPersonality(a, "opportuniste");
-            const strategy = (a.stats && a.stats.intelligenceStrategique) || 4;
-            const strategyThreshold = isOpportuniste ? 3 : 5;
-            if (strategy < strategyThreshold) return; // seuls les bots assez calculateurs y pensent
-            const myAlliances = alliancesOf(a.id);
-            if (!myAlliances.length) return;
-            const attemptChance = isOpportuniste ? 0.25 : 0.12;
+            if (gameState.betrayalPlans[a.id]) return;
+            const stats = a.stats || {};
+            const strategy = Number(stats.intelligenceStrategique || 4);
+            const loyalty = Number(stats.loyaute || 4);
+            const threatManagement = Number(stats.threatManagement || 4);
+            const read = Number(stats.lectureDesAutres || 4);
+
+            const attemptChance = clamp(
+              0.035 + strategy * 0.018 + threatManagement * 0.012 + read * 0.006 - loyalty * 0.009,
+              0.025, 0.24
+            );
             if (Math.random() > attemptChance) return;
 
+            const myAlliances = alliancesOf(a.id);
+            if (!myAlliances.length) return;
             const allyIds = new Set(myAlliances.flatMap((al) => al.memberIds).filter((id) => id !== a.id));
-            const candidates = [...allyIds].map((id) => teamBots.find((t) => t.id === id) || gameState.participants.find((p) => p.id === id)).filter((p) => p && !isCurrentIndividualImmunityHolder(p.id));
+            const candidates = [...allyIds]
+              .map((id) => teamBots.find((t) => t.id === id) || gameState.participants.find((p) => p.id === id))
+              .filter((p) => p && !p.eliminated && !isCurrentIndividualImmunityHolder(p.id));
             if (!candidates.length) return;
 
-            // personnalité : le Loyal-parano ne retient jamais un membre du noyau
-            // dur (confiance ≥ 6) comme cible — il reste prêt à sacrifier la
-            // périphérie, mais quasiment jamais son cercle proche.
-            const isLoyalParano = hasPersonality(a, "loyalParano");
-            const eligibleCandidates = isLoyalParano
-              ? candidates.filter((b) => trustToward(a.id, b.id) < 6)
-              : candidates;
-            if (!eligibleCandidates.length) return;
-
-            const scored = eligibleCandidates
-              .map((b) => {
-                const trust = trustToward(a.id, b.id);
-                const threat = (b.stats && b.stats.threatManagement) || 4;
-                // Score de "sacrifiabilité" : monte si l'allié est périphérique
-                // (confiance basse) ou perçu comme une menace grandissante.
-                const score = (7 - trust) * 1.2 + Math.max(0, threat - 5) * 1.5;
-                return { bot: b, score };
-              })
+            const scored = candidates.map((ally) => {
+              const trust = trustToward(a.id, ally.id);
+              const relation = getRelation(a.id, ally.id);
+              const perceivedThreat = perceivedEndgameThreat(a, ally, gameState.participants);
+              const threatReaction = endgameThreatReactionMultiplier(a, ally);
+              const majorThreat = perceivedThreat * threatReaction;
+              const peripheralOpportunity = Math.max(0, 4 - trust) * 3 + Math.max(0, 4 - relation) * 1.5;
+              const score = majorThreat + peripheralOpportunity + strategy * 1.4 - loyalty * 5.2;
+              const requiredScore = 58 + loyalty * 1.8;
+              const qualifies = perceivedThreat >= (68 + loyalty * 1.5) && score >= requiredScore;
+              return { bot: ally, score, perceivedThreat, qualifies };
+            }).filter(item => item.qualifies)
               .sort((x, y) => y.score - x.score);
 
             const best = scored[0];
-            const scoreThreshold = isOpportuniste ? 2 : 3;
-            if (!best || best.score < scoreThreshold) return; // pas de motif suffisant aujourd'hui
+            if (!best) return;
 
             gameState.betrayalPlans[a.id] = best.bot.id;
-            recordMemory(a.id, { type: "betrayal_planned", withId: best.bot.id });
+            recordMemory(a.id, {
+              type: "betrayal_planned",
+              withId: best.bot.id,
+              detail: "menace stratégique majeure",
+              confidence: clamp((best.perceivedThreat - 50) / 50, 0.35, 0.9)
+            });
           });
         });
       }
 
-      // ------------------------------------------------------------------
       // Coordination de vote des alliances 100% bot, en amont du Conseil —
       // équivalent bot-bot de "Fixer une cible avec ton alliance" côté joueur.
       // Le membre le plus stratège de l'alliance propose une cible (même
@@ -10926,12 +11016,7 @@ const INCOMING_EVENTS = [
             centrality = allianceTrust - avgTrust;
           }
 
-          const mind = gameState.botMinds && gameState.botMinds[target.id];
-          const targetsPlayer = !!(mind && mind.currentTarget === player.id);
-          const betrayalTarget = gameState.betrayalPlans && gameState.betrayalPlans[target.id];
-          const plansToBetrayPlayer = betrayalTarget === player.id;
-          const plansToBetrayAlliance = !!(betrayalTarget && selectedAlliance && selectedAlliance.memberIds.includes(betrayalTarget));
-
+          const publicVotesAgainstPlayer = (votesReceivedBy[player.id] || []).filter(v => v.voterId === target.id).length;
           const targetAlliances = alliancesOf(target.id);
           const otherAlliances = targetAlliances.filter((a) => !selectedAlliance || a.id !== selectedAlliance.id);
           const strongestOtherAllianceTrust = otherAlliances.length
@@ -10946,20 +11031,18 @@ const INCOMING_EVENTS = [
           loyaltyScore += (allianceTrust - 4) * 9;
           loyaltyScore += (rel - 4) * 5;
           loyaltyScore += centrality * 4;
-          if (targetsPlayer) loyaltyScore -= 28;
-          else if (mind && mind.currentTarget) loyaltyScore += 4;
-          if (plansToBetrayPlayer) loyaltyScore -= 42;
-          else if (plansToBetrayAlliance) loyaltyScore -= 14;
+          const targetStats = target.stats || {};
+          const targetLoyalty = Number(targetStats.loyaute || 4);
+          const targetStrategy = Number(targetStats.intelligenceStrategique || 4);
+          loyaltyScore += (targetLoyalty - 4) * 3.5;
+          loyaltyScore -= Math.max(0, targetStrategy - 4) * 1.5;
+          loyaltyScore -= publicVotesAgainstPlayer * 18;
           if (otherAlliances.length) loyaltyScore -= Math.min(14, otherAlliances.length * 4 + Math.max(0, strongestOtherAllianceTrust - 4) * 2);
-          if (hasPersonality(target, "loyalParano")) loyaltyScore += allianceTrust >= 5 ? 8 : -4;
-          if (hasPersonality(target, "opportuniste")) loyaltyScore -= 10;
-          if (hasPersonality(target, "rassembleur")) loyaltyScore += 4;
-          if (hasPersonality(target, "manipulateur")) loyaltyScore -= 3;
           if (feelsExposed) loyaltyScore -= 5;
           loyaltyScore = clamp(loyaltyScore, 0, 100);
 
           const hasExitDoor = otherAlliances.length > 0 || strongestOtherAllianceTrust >= 5;
-          const unstable = loyaltyScore < 55 || plansToBetrayAlliance || feelsExposed;
+          const unstable = loyaltyScore < 55 || feelsExposed;
 
           const broadRead = () => {
             if (loyaltyScore >= 75) return campL(
@@ -10981,9 +11064,9 @@ const INCOMING_EVENTS = [
           };
 
           const preciseRead = () => {
-            if (plansToBetrayPlayer || targetsPlayer) return campL(
-              `${target.name} te paraît dangereusement distant(e). Plusieurs signes te font penser que ton nom pourrait directement entrer dans ses plans.`,
-              `${target.name} seems dangerously distant. Several signs make you think your name may be directly entering their plans.`
+            if (publicVotesAgainstPlayer > 0) return campL(
+              `${target.name} a déjà voté contre toi. C'est un indice concret de méfiance, même si cela ne prouve pas une nouvelle trahison.`,
+              `${target.name} has voted against you before. That is a concrete sign of distrust, even if it does not prove another betrayal is coming.`
             );
             if (loyaltyScore >= 75 && hasExitDoor) return campL(
               `${target.name} semble sincèrement vouloir travailler avec toi, mais tu sens qu'iel garde une porte de sortie ailleurs.`,
@@ -10997,9 +11080,9 @@ const INCOMING_EVENTS = [
               `${target.name} travaille encore avec toi, mais ses autres liens lui donnent clairement des options si la situation tourne mal.`,
               `${target.name} is still working with you, but their other connections clearly give them options if the situation turns bad.`
             );
-            if (unstable && plansToBetrayAlliance) return campL(
-              `${target.name} ne semble pas vouloir te lâcher immédiatement, mais tu détectes une vraie fragilité dans sa loyauté envers le groupe.`,
-              `${target.name} does not seem ready to abandon you immediately, but you detect real fragility in their loyalty to the group.`
+            if (unstable && hasExitDoor) return campL(
+              `${target.name} ne semble pas vouloir te lâcher immédiatement, mais ses autres liens lui donnent des possibilités de changer de camp.`,
+              `${target.name} does not seem ready to abandon you immediately, but their other connections give them options to change sides.`
             );
             if (loyaltyScore < 35) return campL(
               `${target.name} te semble très difficile à retenir : sa place dans l'alliance paraît fragile et ses priorités semblent ailleurs.`,
@@ -12719,12 +12802,37 @@ const INCOMING_EVENTS = [
           winnerBox.className = "game-result is-success";
           winnerBox.innerHTML = `<p>🏆 <strong>${winner.name}</strong> ${campL("remporte la saison !", "wins the season!")}</p>`;
           gameContent.appendChild(winnerBox);
+
+          // Bilan des finalistes accessible à tout joueur éliminé, qu'il ait
+          // rejoint le jury après la merge ou qu'il ait quitté le jeu avant.
+          const finalistSummary = document.createElement("div");
+          finalistSummary.className = "game-panel";
+          finalistSummary.innerHTML = `<h3>${campL("📋 Bilan des finalistes", "📋 Finalists' profiles")}</h3><p style="opacity:.82;">${campL("Retrouve les informations de chaque finaliste à la fin de la saison.", "Review each finalist's information at the end of the season.")}</p>`;
+          const finalistInfoGrid = document.createElement("div");
+          finalistInfoGrid.className = "legend-grid";
+          finalists.forEach(f => {
+            const card = document.createElement("div");
+            card.className = "legend-card";
+            card.style.display = "flex";
+            card.style.flexDirection = "column";
+            card.style.alignItems = "stretch";
+            card.style.whiteSpace = "normal";
+            card.innerHTML = `${f.avatarHtml || ""}<strong class="legend-card__name">${f.name}</strong>${buildJuryFinalistInfoHtml(f)}`;
+            finalistInfoGrid.appendChild(card);
+          });
+          finalistSummary.appendChild(finalistInfoGrid);
+          gameContent.appendChild(finalistSummary);
+
           const votesBox = document.createElement("div");
           votesBox.className = "game-panel";
-          votesBox.innerHTML = `<h3>${campL("Détail des votes du jury", "Jury vote breakdown")}</h3>`;
+          votesBox.innerHTML = `<h3>${campL("Détail des votes et justifications du jury", "Jury votes and explanations")}</h3>`;
           result.voteLog.forEach(v => {
-            const row = document.createElement("p");
-            row.innerHTML = `<strong>${v.jurorAvatarHtml || ""} ${v.jurorName}</strong> → <strong>${v.finalistName}</strong>`;
+            const row = document.createElement("div");
+            row.style.padding = ".7rem .85rem";
+            row.style.border = "1px solid rgba(255,255,255,.08)";
+            row.style.borderRadius = "12px";
+            row.style.marginTop = ".55rem";
+            row.innerHTML = `<div><strong>${v.jurorAvatarHtml || ""} ${v.jurorName}</strong> → <strong>${v.finalistName}</strong></div>${getJuryEndVoteDetails(v.jurorId || v.jurorName, v.finalistId, finalists)}`;
             votesBox.appendChild(row);
           });
           gameContent.appendChild(votesBox);
