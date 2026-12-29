@@ -1675,7 +1675,7 @@
               </label>
             </div>
             <div class="toggle-row">
-              <span class="toggle-row__text" data-i18n="setup.idolRespawn">Réapparition d'une idole jouée</span>
+              <span class="toggle-row__text" data-i18n="setup.idolRespawn">Réapparition après utilisation ou élimination du détenteur</span>
               <label class="toggle">
                 <input type="checkbox" id="idolRespawn">
                 <span class="toggle__track"></span>
@@ -1833,6 +1833,7 @@
           <div class="game__header-actions">
             <button type="button" id="btn-open-relations" class="relations-btn">🤝 <span data-i18n="game.relations">Relations</span> <span id="relations-update-dot" class="relations-btn__dot" data-i18n-aria-label="game.newChange" aria-label="Nouveau changement"></span></button>
             <button type="button" id="btn-open-alliances" class="relations-btn">🔥 <span data-i18n="game.alliances">Alliances</span> <span id="alliances-update-dot" class="relations-btn__dot" data-i18n-aria-label="game.newChange" aria-label="Nouveau changement"></span></button>
+            <button type="button" id="btn-open-observatory" class="relations-btn" style="display:none;">🔭 <span>Observatoire</span></button>
           </div>
         </div>
         <h1 id="game-phase-label" class="setup__title" style="font-size:1.75rem;" data-i18n="game.campLife">Vie au camp</h1>
@@ -1867,6 +1868,25 @@
     </div>
   </div>
 
+  <div id="observatory-overlay" class="relations-overlay">
+    <div class="relations-panel" style="max-width:760px;max-height:88vh;overflow:auto;">
+      <div class="relations-panel__header">
+        <div>
+          <h2 class="relations-panel__title">🔭 Observatoire</h2>
+          <p style="margin:.25rem 0 0;color:rgba(255,255,255,.62);font-size:.82rem;">Vue spectateur — informations de coulisses</p>
+        </div>
+        <button type="button" id="btn-close-observatory" class="relations-panel__close" aria-label="Fermer">✕</button>
+      </div>
+      <div class="observatory-tabs" style="display:flex;gap:.5rem;margin:.5rem 0 1rem;flex-wrap:wrap;">
+        <button type="button" id="observatory-tab-alliances" class="relations-btn" data-observatory-tab="alliances" style="opacity:1;">🔥 Alliances</button>
+        <button type="button" id="observatory-tab-relations" class="relations-btn" data-observatory-tab="relations" style="opacity:.65;">🤝 Relations</button>
+        <button type="button" id="observatory-tab-strategy" class="relations-btn" data-observatory-tab="strategy" style="opacity:.65;">🎯 Stratégie &amp; cibles</button>
+        <button type="button" id="observatory-tab-votes" class="relations-btn" data-observatory-tab="votes" style="opacity:.65;">🗳️ Historique des votes</button>
+      </div>
+      <div id="observatory-content"></div>
+    </div>
+  </div>
+
   <script id="outwit-i18n-engine">
   (function () {
     "use strict";
@@ -1883,7 +1903,7 @@
         "trophies.title": "🏆 Trophées",
         "trophies.unlocked": "débloqués",
         "trophies.toast": "🏆 Trophée débloqué !",
-        "setup.step1":"Étape 1 / 3","setup.title":"Règles de la saison","setup.castSize":"Taille du cast","setup.2tribes":"2 tribus","setup.3tribes":"3 tribus","setup.botType":"Type de bots","setup.legendary":"Légendaires","setup.iconic":"Profils iconiques","setup.random":"Aléatoires","setup.generated":"Générés","setup.hybrid":"Hybride","setup.mix":"Un mix des deux","setup.swap":"Tribe Swap (mélange des tribus)","setup.finalFormat":"Format de la finale","setup.twoFinalists":"Deux finalistes","setup.threeFinalists":"Trois finalistes","setup.advanced":"Options avancées — Idoles","setup.idolsStart":"Idoles de départ sur les camps","setup.idolsSwap":"Nouvelles idoles après le Swap","setup.idolRespawn":"Réapparition d'une idole jouée","setup.next":"Suivant : Créer mon personnage",
+        "setup.step1":"Étape 1 / 3","setup.title":"Règles de la saison","setup.castSize":"Taille du cast","setup.2tribes":"2 tribus","setup.3tribes":"3 tribus","setup.botType":"Type de bots","setup.legendary":"Légendaires","setup.iconic":"Profils iconiques","setup.random":"Aléatoires","setup.generated":"Générés","setup.hybrid":"Hybride","setup.mix":"Un mix des deux","setup.swap":"Tribe Swap (mélange des tribus)","setup.finalFormat":"Format de la finale","setup.twoFinalists":"Deux finalistes","setup.threeFinalists":"Trois finalistes","setup.advanced":"Options avancées — Idoles","setup.idolsStart":"Idoles de départ sur les camps","setup.idolsSwap":"Nouvelles idoles après le Swap","setup.idolRespawn":"Réapparition après utilisation ou élimination du détenteur","setup.next":"Suivant : Créer mon personnage",
         "character.step2":"Étape 2 / 3","character.title":"Crée ton personnage","character.identity":"Identité","character.firstName":"Prénom","character.lastName":"Nom","character.optional":"(optionnel)","character.firstPlaceholder":"Ex. Léa","character.lastPlaceholder":"Utile si 2 candidats ont le même prénom","character.sex":"Sexe","character.parityHint":"(pour la parité du cast)","character.male":"Homme","character.female":"Femme","character.avatar":"Avatar (totem de tribu)","character.upload":"Importer une photo","character.mode":"Mode de création","character.legendModel":"Modèle Légendaire","character.custom":"Créer sur-mesure","character.legendNote":"Sélectionne une légende pour lui appliquer automatiquement ses 11 stats officielles.","character.points":"Points restants","character.validate":"Valider mon personnage",
         "opponents.step3":"Étape 3 / 3","opponents.title":"Choisis tes adversaires","opponents.selected":"Sélectionnés","opponents.parity":"Parité restante — Hommes / Femmes","opponents.random":"🎲 Choix aléatoire","opponents.continue":"Continuer","opponents.legendaryNote":"Choisis les {n} légendes qui affronteront ton personnage.","opponents.hybridNote":"Choisis {n} légende(s) pour compléter le cast — le reste ({r}) sera généré aléatoirement.",
         "teams.castTitle":"Le reste du cast","teams.castNote":"Ces candidats sont contrôlés par l'IA. Modifie leur nom et leur totem si tu veux.","teams.title":"Forme les tribus","teams.note":"Répartis le cast dans les tribus — au hasard ou en échangeant deux aventuriers de même sexe (pour garder la parité intacte dans chaque tribu).","teams.randomize":"🎲 Randomiser les équipes","teams.confirm":"Confirmer les équipes","teams.you":"Toi","teams.tribe":"Tribu","teams.swapError":"⚠️ Échange impossible : pour garder la parité, tu ne peux échanger que deux aventuriers du même sexe.",
@@ -1900,7 +1920,7 @@
         "trophies.title": "🏆 Trophies",
         "trophies.unlocked": "unlocked",
         "trophies.toast": "🏆 Trophy unlocked!",
-        "setup.step1":"Step 1 / 3","setup.title":"Season Rules","setup.castSize":"Cast Size","setup.2tribes":"2 tribes","setup.3tribes":"3 tribes","setup.botType":"Opponent Type","setup.legendary":"Legends","setup.iconic":"Iconic profiles","setup.random":"Random","setup.generated":"Generated","setup.hybrid":"Hybrid","setup.mix":"A mix of both","setup.swap":"Tribe Swap","setup.finalFormat":"Finale Format","setup.twoFinalists":"Two finalists","setup.threeFinalists":"Three finalists","setup.advanced":"Advanced Options — Idols","setup.idolsStart":"Starting idols at camp","setup.idolsSwap":"New idols after the Swap","setup.idolRespawn":"Re-hide a played idol","setup.next":"Next: Create My Character",
+        "setup.step1":"Step 1 / 3","setup.title":"Season Rules","setup.castSize":"Cast Size","setup.2tribes":"2 tribes","setup.3tribes":"3 tribes","setup.botType":"Opponent Type","setup.legendary":"Legends","setup.iconic":"Iconic profiles","setup.random":"Random","setup.generated":"Generated","setup.hybrid":"Hybrid","setup.mix":"A mix of both","setup.swap":"Tribe Swap","setup.finalFormat":"Finale Format","setup.twoFinalists":"Two finalists","setup.threeFinalists":"Three finalists","setup.advanced":"Advanced Options — Idols","setup.idolsStart":"Starting idols at camp","setup.idolsSwap":"New idols after the Swap","setup.idolRespawn":"Respawn after play or holder elimination","setup.next":"Next: Create My Character",
         "character.step2":"Step 2 / 3","character.title":"Create Your Character","character.identity":"Identity","character.firstName":"First Name","character.lastName":"Last Name","character.optional":"(optional)","character.firstPlaceholder":"E.g. Lea","character.lastPlaceholder":"Useful if 2 players have the same first name","character.sex":"Sex","character.parityHint":"(for cast gender balance)","character.male":"Male","character.female":"Female","character.avatar":"Avatar (tribe totem)","character.upload":"Upload a Photo","character.mode":"Creation Mode","character.legendModel":"Legend Template","character.custom":"Create Custom","character.legendNote":"Select a legend to automatically apply their 11 official stats.","character.points":"Points Remaining","character.validate":"Confirm My Character",
         "opponents.step3":"Step 3 / 3","opponents.title":"Choose Your Opponents","opponents.selected":"Selected","opponents.parity":"Remaining Balance — Men / Women","opponents.random":"🎲 Random Selection","opponents.continue":"Continue","opponents.legendaryNote":"Choose the {n} legends who will face your character.","opponents.hybridNote":"Choose {n} legend(s) to complete the cast — the remaining {r} will be randomly generated.",
         "teams.castTitle":"The Rest of the Cast","teams.castNote":"These players are controlled by the AI. Change their name and totem if you want.","teams.title":"Form the Tribes","teams.note":"Split the cast into tribes — randomly or by swapping two players of the same sex (to keep each tribe balanced).","teams.randomize":"🎲 Randomize Teams","teams.confirm":"Confirm Teams","teams.you":"You","teams.tribe":"Tribe","teams.swapError":"⚠️ Swap impossible: to keep the tribes balanced, you can only swap two players of the same sex.",
@@ -3357,6 +3377,10 @@ const LEGEND_PHOTOS = {
       const alliancesList = document.getElementById("alliances-list");
       const btnOpenAlliances = document.getElementById("btn-open-alliances");
       const btnCloseAlliances = document.getElementById("btn-close-alliances");
+      const observatoryOverlay = document.getElementById("observatory-overlay");
+      const observatoryContent = document.getElementById("observatory-content");
+      const btnOpenObservatory = document.getElementById("btn-open-observatory");
+      const btnCloseObservatory = document.getElementById("btn-close-observatory");
 
       function renderRelationsPanel() {
         const player = gameState.participants.find((p) => p.isPlayer);
@@ -3458,10 +3482,229 @@ const LEGEND_PHOTOS = {
         if (event.target === alliancesOverlay) alliancesOverlay.classList.remove("is-open");
       });
 
+      // Observatoire du mode spectateur : lecture seule, sans aucune incidence sur l'IA.
+      // Les données secrètes sont volontairement visibles ici car le joueur observe la saison.
+      function renderObservatoryAlliances() {
+        if (!gameState || !observatoryContent) return;
+        const people = new Map();
+        [...(gameState.seasonParticipants || []), ...(gameState.participants || []), ...(roster || [])]
+          .filter(Boolean).forEach(person => people.set(person.id, { ...(people.get(person.id) || {}), ...person }));
+        const currentIds = new Set((roster || []).map(person => person.id));
+        const activeAlliances = (alliances || []).filter(al => al && Array.isArray(al.memberIds) && al.memberIds.length >= 2);
+        observatoryContent.innerHTML = "";
+
+        if (!activeAlliances.length) {
+          observatoryContent.innerHTML = `<p class="relations-panel__empty">${campL("Aucune alliance formelle n'a encore été créée.","No formal alliances have been formed yet.")}</p>`;
+          return;
+        }
+
+        const escapeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+        const trustLabel = value => value >= 6 ? campL("Noyau","Core") : value >= 4 ? campL("Membre intégré","Integrated member") : campL("Périphérie","Periphery");
+        const reliability = (member, alliance) => {
+          const plannedTargetId = gameState.betrayalPlans && gameState.betrayalPlans[member.id];
+          if (plannedTargetId && alliance.memberIds.includes(plannedTargetId)) {
+            return { label: campL("Trahison préparée","Betrayal planned"), color: "#f08a72", detail: campL("Une trahison de cette alliance est actuellement planifiée.","A betrayal within this alliance is currently planned.") };
+          }
+          const others = alliance.memberIds.filter(id => id !== member.id);
+          const avgTrust = others.reduce((sum,id) => sum + Number(allianceTrustOf(alliance,id)),0) / Math.max(1,others.length);
+          const avgRelation = others.reduce((sum,id) => sum + Number(getRelation(member.id,id)),0) / Math.max(1,others.length);
+          const loyalty = Number(member.stats?.loyaute ?? 4);
+          const score = ((avgTrust - 1) / 6) * 42 + ((avgRelation - 1) / 6) * 28 + ((loyalty - 1) / 6) * 30;
+          if (score >= 78) return { label: campL("Très fiable","Very reliable"), color: "#8fc9a2", detail: campL("Confiance et loyauté élevées ; aucun plan de trahison détecté.","High trust and loyalty; no betrayal plan detected.") };
+          if (score >= 62) return { label: campL("Fiable","Reliable"), color: "#b5d49a", detail: campL("Les indicateurs sont plutôt favorables.","Indicators are generally favorable.") };
+          if (score >= 44) return { label: campL("Incertain","Uncertain"), color: "#e5c27b", detail: campL("La confiance ou la loyauté présente des signes de fragilité.","Trust or loyalty shows some signs of weakness.") };
+          return { label: campL("Peu fiable","Unreliable"), color: "#e59a83", detail: campL("Plusieurs indicateurs suggèrent une fidélité fragile.","Several indicators suggest fragile loyalty.") };
+        };
+
+        activeAlliances.forEach((alliance,index) => {
+          const members = alliance.memberIds.map(id => people.get(id) || { id, name:id, stats:{} });
+          const activeMembers = members.filter(member => currentIds.has(member.id));
+          const activeCount = activeMembers.length;
+          const activeTribes = [...new Set(activeMembers.map(member => member.tribe).filter(tribe => tribe !== undefined && tribe !== null))];
+          let allianceLocation = campL("Tribu non déterminée","Tribe not determined");
+          if (activeTribes.length > 1) {
+            allianceLocation = campL("Alliance inter-tribu","Inter-tribe alliance");
+          } else if (activeTribes.length === 1) {
+            const tribeId = activeTribes[0];
+            const rawTribeName = TRIBE_NAMES[tribeId] || `${campL("Tribu","Tribe")} ${Number(tribeId) + 1}`;
+            allianceLocation = campIsEn() ? rawTribeName.replace(/^Tribu /, "Tribe ") : rawTribeName;
+          }
+          const card = document.createElement("section");
+          card.style.cssText = "border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:1rem;margin:.8rem 0;background:rgba(255,255,255,.035);";
+          card.innerHTML = `<div style="display:flex;justify-content:space-between;gap:.7rem;align-items:center;flex-wrap:wrap;margin-bottom:.75rem;"><div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;"><strong>${campL("Alliance","Alliance")} ${index+1}</strong><span style="font-size:.76rem;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:.2rem .55rem;color:rgba(255,255,255,.78);">${escapeText(allianceLocation)}</span></div><span style="font-size:.8rem;color:rgba(255,255,255,.65);">${activeCount} ${campL("membre(s) encore en jeu","member(s) still in the game")}</span></div>`;
+          members.sort((a,b) => allianceTrustOf(alliance,b.id) - allianceTrustOf(alliance,a.id));
+          members.forEach(member => {
+            const trust = Number(allianceTrustOf(alliance,member.id));
+            const status = reliability(member,alliance);
+            const isActive = currentIds.has(member.id);
+            const row = document.createElement("div");
+            row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.7rem 0;border-top:1px solid rgba(255,255,255,.08);flex-wrap:wrap;";
+            row.innerHTML = `<div style="min-width:145px;flex:1;"><div style="font-weight:650;">${member.avatarHtml || ""} ${escapeText(member.name || member.id)} ${isActive ? "" : `<span style='font-size:.72rem;color:rgba(255,255,255,.45);'>(${campL("éliminé","eliminated")})</span>`}</div><div style="font-size:.78rem;color:rgba(255,255,255,.62);margin-top:.2rem;">${campL("Place dans l'alliance","Place in alliance")} : ${trust}/7 — ${trustLabel(trust)}</div></div><div style="min-width:135px;text-align:right;"><span style="display:inline-block;border:1px solid ${status.color};color:${status.color};border-radius:999px;padding:.25rem .55rem;font-size:.76rem;font-weight:650;">${status.label}</span><div style="font-size:.7rem;color:rgba(255,255,255,.52);margin-top:.25rem;max-width:220px;">${status.detail}</div></div>`;
+            card.appendChild(row);
+          });
+          observatoryContent.appendChild(card);
+        });
+        const note = document.createElement("p");
+        note.style.cssText = "font-size:.75rem;color:rgba(255,255,255,.5);margin-top:1rem;line-height:1.45;";
+        note.textContent = campL("La place (1 à 7) reprend la confiance enregistrée dans l'alliance. La fiabilité est une estimation fondée sur la confiance, les relations et la loyauté ; « Trahison préparée » signale un plan effectivement enregistré. Ces informations sont réservées au mode spectateur et ne sont pas communiquées aux bots.","Place (1–7) reflects recorded alliance trust. Reliability is an estimate based on trust, relationships and loyalty; ‘Betrayal planned’ indicates an actually recorded plan. This information is spectator-only and is not disclosed to bots.");
+        observatoryContent.appendChild(note);
+      }
+
+      let activeObservatoryTab = "alliances";
+
+      function setObservatoryTab(tab) {
+        activeObservatoryTab = ["relations", "strategy", "votes"].includes(tab) ? tab : "alliances";
+        document.querySelectorAll("[data-observatory-tab]").forEach(button => {
+          const active = button.dataset.observatoryTab === activeObservatoryTab;
+          button.style.opacity = active ? "1" : ".65";
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        if (activeObservatoryTab === "relations") renderObservatoryRelations();
+        else if (activeObservatoryTab === "strategy") renderObservatoryStrategy();
+        else if (activeObservatoryTab === "votes") renderObservatoryVotingHistory();
+        else renderObservatoryAlliances();
+      }
+
+      function renderObservatoryStrategy() {
+        if (!gameState || !observatoryContent) return;
+        const candidates = [...(roster || [])].filter(person => person && person.id);
+        observatoryContent.innerHTML = "";
+        if (!candidates.length) {
+          observatoryContent.innerHTML = `<p class="relations-panel__empty">${campL("Aucun candidat encore en jeu.","No contestants remain in the game.")}</p>`;
+          return;
+        }
+        const escapeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+        const nameFor = id => {
+          const person = candidates.find(p => p.id === id);
+          return person ? (person.name || person.id) : null;
+        };
+        const valueLine = (label, value) => `<div style="margin:.35rem 0;"><span style="color:rgba(255,255,255,.58);">${label} :</span> <strong>${value ? escapeText(value) : `<span style="color:rgba(255,255,255,.42);font-weight:500;">${campL("Aucune cible identifiée","No target identified")}</span>`}</strong></div>`;
+        candidates.forEach(bot => {
+          const card = document.createElement("section");
+          card.style.cssText = "background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:.85rem 1rem;margin:.65rem 0;";
+          if (bot.isPlayer) {
+            card.innerHTML = `<strong>${escapeText(bot.name || campL("Joueur","Player"))}</strong><p style="margin:.5rem 0 0;color:rgba(255,255,255,.58);font-size:.84rem;">${campL("Le joueur humain n'a pas de plan stratégique automatisé enregistré.","The human player has no automated strategic plan recorded.")}</p>`;
+            observatoryContent.appendChild(card);
+            return;
+          }
+          const activeIds = new Set(candidates.map(p => p.id));
+          const pool = (gameState.participants || []).filter(p => activeIds.has(p.id) && p.tribe === bot.tribe && p.id !== bot.id && !isCurrentIndividualImmunityHolder(p.id));
+          const ranked = pool.map(target => ({target, score:botTargetScore(bot,target,pool)})).sort((a,b)=>b.score-a.score);
+          const mind = gameState.botMinds && gameState.botMinds[bot.id];
+          const primary = nameFor(mind && mind.currentTarget) || (ranked[0] ? ranked[0].target.name : null);
+          const primaryId = (mind && mind.currentTarget) || (ranked[0] && ranked[0].target.id);
+          const secondaryEntry = ranked.find(entry => entry.target.id !== primaryId);
+          const secondary = secondaryEntry ? secondaryEntry.target.name : null;
+          const rawVoteTarget = getBotPlannedVoteTarget(bot);
+          const voteTarget = rawVoteTarget && activeIds.has(rawVoteTarget.id) ? rawVoteTarget : null;
+          const fixedAlliance = voteTarget && gameState.allianceFixedTargets
+            ? Object.entries(gameState.allianceFixedTargets).map(([allianceId,targetId]) => ({alliance:alliances.find(a=>a.id===allianceId),targetId}))
+                .find(entry => entry.targetId === voteTarget.id && entry.alliance && entry.alliance.memberIds.includes(bot.id))
+            : null;
+          const allianceName = fixedAlliance ? (fixedAlliance.alliance.name || campL("Alliance","Alliance")) : null;
+          card.innerHTML = `<div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-bottom:.6rem;"><strong>${escapeText(bot.name || bot.id)}</strong><span style="font-size:.72rem;color:rgba(255,255,255,.48);">${escapeText(bot.tribe || "")}</span></div>`
+            + valueLine(campL("Cible principale","Primary target"), primary)
+            + valueLine(campL("Cible secondaire","Secondary target"), secondary)
+            + valueLine(campL("Plan de vote actuel","Current voting plan"), voteTarget && voteTarget.name)
+            + valueLine(campL("Alliance à mobiliser","Alliance to mobilize"), allianceName);
+          observatoryContent.appendChild(card);
+        });
+        const note = document.createElement("p");
+        note.style.cssText = "font-size:.75rem;color:rgba(255,255,255,.5);margin-top:1rem;line-height:1.45;";
+        note.textContent = campL("La cible principale reprend la cible stratégique actuelle du bot ; la cible secondaire est la suivante dans son classement de cibles. Le plan de vote reprend la cible calculée par le système de vote. Une alliance n'est affichée que si un objectif collectif est effectivement enregistré pour elle. Les informations sont visibles uniquement dans l'Observatoire et ne modifient pas les décisions des bots.","The primary target is the bot's current strategic target; the secondary target is next in its target ranking. The voting plan uses the target currently calculated by the voting system. An alliance is shown only when a collective target is actually recorded for it. This information is visible only in the Observatory and does not change bot decisions.");
+        observatoryContent.appendChild(note);
+      }
+
+      function renderObservatoryVotingHistory() {
+        if (!gameState || !observatoryContent) return;
+        observatoryContent.innerHTML = "";
+        const history = Array.isArray(gameState.councilVoteHistory) ? [...gameState.councilVoteHistory].slice().reverse() : [];
+        if (!history.length) {
+          observatoryContent.innerHTML = `<p class="relations-panel__empty">${campL("Aucun Conseil n'a encore été enregistré.","No Tribal Council has been recorded yet.")}</p>`;
+          return;
+        }
+        const escapeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+        history.forEach((council, index) => {
+          const card = document.createElement("section");
+          card.style.cssText = "border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:.9rem 1rem;margin:.75rem 0;background:rgba(255,255,255,.035);";
+          const voteRows = (council.votes || []).map(vote => {
+            const status = vote.canceled ? `<span style="color:#e5c27b;font-size:.75rem;">${campL("Voix annulée","Vote canceled")}</span>` : "";
+            return `<div style="display:flex;justify-content:space-between;gap:.7rem;align-items:center;padding:.3rem 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.84rem;"><span>${escapeText(vote.voterName)} <span style="color:rgba(255,255,255,.48);">${campL("a voté contre","voted for")}</span> <strong>${escapeText(vote.targetName)}</strong></span>${status}</div>`;
+          }).join("");
+          const tallyRows = Object.entries(council.rawTally || {}).sort((a,b) => b[1]-a[1]).map(([targetId,count]) => {
+            const targetName = (council.targetNames && council.targetNames[targetId]) || targetId;
+            const counted = Number((council.finalTally || {})[targetId] || 0);
+            const canceledAll = count > 0 && counted === 0;
+            return `<span style="display:inline-flex;gap:.25rem;align-items:center;background:rgba(255,255,255,.07);border-radius:999px;padding:.25rem .55rem;font-size:.78rem;margin:.15rem .2rem .15rem 0;"><strong>${counted}/${count}</strong> ${escapeText(targetName)}${canceledAll ? ` <span style="color:#e5c27b;">(${campL("annulés","canceled")})</span>` : ""}</span>`;
+          }).join("");
+          card.innerHTML = `<div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.55rem;"><strong>${campL("Conseil","Council")} ${history.length-index} — ${campL("Jour","Day")} ${escapeText(council.day)}</strong><span style="font-size:.78rem;color:rgba(255,255,255,.55);">${escapeText(council.tribe || "")}</span></div>`
+            + `<div style="font-size:.86rem;margin-bottom:.6rem;">${campL("Éliminé(e)","Eliminated")}: <strong>${escapeText(council.eliminatedName || "?")}</strong></div>`
+            + `<div style="font-size:.78rem;color:rgba(255,255,255,.62);margin:.55rem 0 .25rem;">${campL("Répartition des voix (comptabilisées / exprimées)","Vote tally (counted / cast)")}</div><div>${tallyRows || `<span style="color:rgba(255,255,255,.5);">—</span>`}</div>`
+            + `<details style="margin-top:.65rem;"><summary style="cursor:pointer;font-size:.82rem;color:rgba(255,255,255,.78);">${campL("Voir les votes individuels","View individual votes")} (${(council.votes || []).length})</summary><div style="margin-top:.45rem;">${voteRows || `<span style="color:rgba(255,255,255,.5);">—</span>`}</div></details>`;
+          observatoryContent.appendChild(card);
+        });
+        const note = document.createElement("p");
+        note.style.cssText = "font-size:.75rem;color:rgba(255,255,255,.5);margin-top:.8rem;line-height:1.45;";
+        note.textContent = campL("L'historique conserve le dernier scrutin décisif de chaque Conseil (y compris un éventuel revote). Les voix annulées sont signalées lorsque le total comptabilisé sur une cible tombe à zéro malgré des votes exprimés. Les anciens Conseils antérieurs à cette version ne sont pas reconstitués.","The history stores the final decisive ballot at each Council (including any revote). Canceled votes are flagged when the counted total for a target falls to zero despite votes being cast. Councils held before this version are not reconstructed.");
+        observatoryContent.appendChild(note);
+      }
+
+      function renderObservatoryRelations() {
+        if (!gameState || !observatoryContent) return;
+        // The relations view is limited to contestants still in the game:
+        // eliminated players are omitted both as cards and as relationship partners.
+        const candidates = [...(roster || [])].filter(person => person && person.id);
+        observatoryContent.innerHTML = "";
+        if (candidates.length < 2) {
+          observatoryContent.innerHTML = `<p class="relations-panel__empty">${campL("Pas encore assez de candidats pour afficher les relations.","Not enough contestants to display relationships yet.")}</p>`;
+          return;
+        }
+        const escapeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+        const scoreColor = score => score >= 6 ? "#8fc9a2" : score <= 2 ? "#e59a83" : "#e5c27b";
+        const scoreLabel = score => score >= 6 ? campL("Relation positive","Positive relationship") : score <= 2 ? campL("Relation négative","Negative relationship") : campL("Relation neutre","Neutral relationship");
+        candidates.sort((a,b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
+        candidates.forEach(person => {
+          const links = candidates.filter(other => other.id !== person.id)
+            .map(other => ({ person: other, score: Number(getRelation(person.id, other.id) || 0) }))
+            .sort((a,b) => b.score - a.score || String(a.person.name || a.person.id).localeCompare(String(b.person.name || b.person.id)));
+          const best = links.slice(0, Math.min(3, links.length));
+          const worst = [...links].sort((a,b) => a.score - b.score || String(a.person.name || a.person.id).localeCompare(String(b.person.name || b.person.id))).slice(0, Math.min(3, links.length));
+          const card = document.createElement("section");
+          card.style.cssText = "border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:.9rem 1rem;margin:.7rem 0;background:rgba(255,255,255,.035);";
+          const renderGroup = (title, entries) => `<div style="flex:1;min-width:190px;"><div style="font-size:.78rem;color:rgba(255,255,255,.65);font-weight:650;margin-bottom:.4rem;">${title}</div>${entries.map(entry => `<div style="display:flex;justify-content:space-between;gap:.5rem;padding:.25rem 0;font-size:.84rem;"><span>${escapeText(entry.person.name || entry.person.id)}</span><span style="color:${scoreColor(entry.score)};font-weight:700;white-space:nowrap;">${entry.score}/7</span></div>`).join("")}</div>`;
+          card.innerHTML = `<div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-bottom:.65rem;"><strong>${escapeText(person.name || person.id)}</strong></div><div style="display:flex;gap:1rem;flex-wrap:wrap;">${renderGroup(campL("Meilleures relations","Best relationships"),best)}${renderGroup(campL("Relations les plus difficiles","Most difficult relationships"),worst)}</div>`;
+          observatoryContent.appendChild(card);
+        });
+        const note = document.createElement("p");
+        note.style.cssText = "font-size:.75rem;color:rgba(255,255,255,.5);margin-top:1rem;line-height:1.45;";
+        note.textContent = campL("Les scores affichés sont les niveaux de relation déjà utilisés par le jeu (sur 7). Ils sont identiques dans les deux sens : aucune nouvelle donnée ni aucun calcul de prédiction n'est ajouté. Les relations non renseignées utilisent la valeur par défaut du jeu (4/7).","Scores shown are the relationship levels already used by the game (out of 7). They are identical in both directions: no new data or predictive calculation is added. Unrecorded relationships use the game's default value (4/7).");
+        observatoryContent.appendChild(note);
+      }
+
+      document.getElementById("observatory-tab-alliances")?.addEventListener("click", () => setObservatoryTab("alliances"));
+      document.getElementById("observatory-tab-relations")?.addEventListener("click", () => setObservatoryTab("relations"));
+      document.getElementById("observatory-tab-strategy")?.addEventListener("click", () => setObservatoryTab("strategy"));
+      document.getElementById("observatory-tab-votes")?.addEventListener("click", () => setObservatoryTab("votes"));
+
+      btnOpenObservatory?.addEventListener("click", () => {
+        setObservatoryTab(activeObservatoryTab);
+        observatoryOverlay.classList.add("is-open");
+      });
+      btnCloseObservatory?.addEventListener("click", () => observatoryOverlay.classList.remove("is-open"));
+      observatoryOverlay?.addEventListener("click", event => {
+        if (event.target === observatoryOverlay) observatoryOverlay.classList.remove("is-open");
+      });
+
       document.addEventListener("outwit:languagechange", () => {
         try {
           if (relationsOverlay.classList.contains("is-open")) renderRelationsPanel();
           if (alliancesOverlay.classList.contains("is-open")) renderAlliancesPanel();
+          if (observatoryOverlay.classList.contains("is-open")) {
+            if (activeObservatoryTab === "relations") renderObservatoryRelations();
+            else if (activeObservatoryTab === "strategy") renderObservatoryStrategy();
+            else if (activeObservatoryTab === "votes") renderObservatoryVotingHistory();
+            else renderObservatoryAlliances();
+          }
           if (gameState && document.getElementById("screen-game").classList.contains("screen--active")) {
             updateGameHeader();
             if ((gameState.phase === "camp1" || gameState.phase === "camp2" || gameState.phase === "camp2-emergency") && gameState.currentChoices) renderActionMenu();
@@ -4975,7 +5218,12 @@ const INCOMING_EVENTS = [
         // Soupçon d'idole : un bot qui pense qu'une cible possède une idole peut
         // préférer la mettre sous pression ou, au contraire, changer de cible.
         const idolSuspicion = (gameState.botKnowledge && gameState.botKnowledge[bot.id] && gameState.botKnowledge[bot.id].idolSuspicion[target.id]) || 0;
-        if (idolSuspicion >= 65) score -= (idolSuspicion - 60) * 0.12;
+        if (idolSuspicion >= 45) {
+          // Une cible soupçonnée de posséder une idole devient plus risquée :
+          // le bot peut conserver la cible comme plan principal, mais doit peser
+          // le risque de gaspiller sa majorité et prévoir une alternative.
+          score -= Math.max(0, idolSuspicion - 35) * (strategy >= 7 ? 0.24 : 0.16);
+        }
 
         // Mémoire : une personne ayant déjà voté contre le bot devient une cible plus
         // plausible, surtout chez les bots stratégiques/opportunistes.
@@ -5497,11 +5745,9 @@ const INCOMING_EVENTS = [
           // Soupçon d'idole : on ne révèle jamais directement la possession réelle
           // d'un autre bot. Les signaux connus sont volontairement faibles.
           let idolBelief = k.idolSuspicion[other.id] || 10;
-          if (gameState.botIdols && gameState.botIdols[other.id]) {
-            // Seul un bot qui a réellement obtenu une information crédible peut
-            // monter très haut ; les autres restent dans l'incertitude.
-            idolBelief += 3 + strategy * 0.8;
-          }
+          // Aucune lecture de gameState.botIdols : l'inventaire réel est secret.
+          // Seuls les indices observables (recherche repérée, confidence, rumeur,
+          // comportement et utilisation publique) peuvent faire évoluer ce soupçon.
           if (other.id === gameState.lastIdolFinderId) idolBelief += 45;
           if (rel <= 2) idolBelief += 8;
           idolBelief += Math.random() * 8 - 4;
@@ -6440,9 +6686,16 @@ const INCOMING_EVENTS = [
       function maybeRespawnPostMergeIdol(reason) {
         const cfg = idolConfig();
         if (!cfg.respawn || !gameState.merged || roster.length < 5) return null;
-        // Une nouvelle idole post-merge n'est créée que si aucune idole cachée n'existe déjà.
+        if (reason === "played" && roster.length <= 5) return null; // plus de Conseil où la nouvelle idole serait jouable
+        // Une seule idole cachée post-merge à la fois : jouer une idole OU perdre
+        // son détenteur peut en faire réapparaître une, sans empiler les caches.
         if ((gameState.idols || []).some(i => i.status === "hidden" && i.tribeId === 0)) return null;
-        return createHiddenIdol(0, `respawn_${reason}`);
+        const idol = createHiddenIdol(0, `respawn_${reason}`);
+        if (idol) {
+          gameState.idolRespawnHistory = gameState.idolRespawnHistory || [];
+          gameState.idolRespawnHistory.push({ day: gameState.day, reason, idolId: idol.id });
+        }
+        return idol;
       }
 
       function idolSearchChance(strategy) {
@@ -6498,37 +6751,49 @@ const INCOMING_EVENTS = [
       // naturellement pendant la vie au camp. La fréquence de tentative est
       // volontairement élevée, mais la réussite reste ENTIEREMENT déterminée
       // par idolSearchChance() et donc par l'Intelligence stratégique.
-      function getBotIdolSearchAttemptChance(bot) {
+      function getBotIdolSearchAttemptChance(bot, teamMembers = null) {
         if (!bot) return 0;
-        const strategy = (bot.stats && bot.stats.intelligenceStrategique) || 1;
+        const stats = bot.stats || {};
+        const strategy = Number(stats.intelligenceStrategique || 1);
+        const awareness = Number(stats.lectureDesAutres || 1);
+        const loyalty = Number(stats.loyaute || 1);
+        const team = (Array.isArray(teamMembers) && teamMembers.length ? teamMembers : roster.filter(p => p.tribe === bot.tribe));
+        let chance = 5 + strategy * 1.05 + awareness * 0.35;
 
-        // Réglage plus lent : un bot standard cherche rarement (8–12 %),
-        // tandis que les profils très stratégiques peuvent monter jusqu'à 15–20 %.
-        // La chance de TROUVER l'idole reste gérée séparément par idolSearchChance().
-        let chance = 8;
-        if (strategy >= 9) chance = 15;
-        else if (strategy >= 8) chance = 14;
-        else if (strategy >= 7) chance = 12;
-        else if (strategy >= 5) chance = 10;
+        // La recherche devient plus intéressante lorsque le bot perçoit une
+        // menace concrète : minorité, votes antérieurs contre lui ou isolement.
+        if (team.length >= 3) {
+          const ownDanger = team.filter(v => v.id !== bot.id)
+            .reduce((sum, voter) => sum + computeVoteWeight(voter, bot, team), 0);
+          const avgDanger = team.reduce((sum, target) => {
+            if (target.id === bot.id) return sum;
+            return sum + team.filter(v => v.id !== target.id)
+              .reduce((x, voter) => x + computeVoteWeight(voter, target, team), 0);
+          }, 0) / Math.max(1, team.length - 1);
+          if (avgDanger > 0 && ownDanger >= avgDanger * 1.15) chance += 5 + awareness * 0.45;
+          if (avgDanger > 0 && ownDanger >= avgDanger * 1.4) chance += 5;
+          if (!isInMajority(bot.id, team)) chance += 4 + strategy * 0.25;
+        }
+        const recentVotesAgainst = (votesReceivedBy[bot.id] || []).filter(v => gameState && v.day >= (gameState.day || 0) - 2).length;
+        chance += Math.min(7, recentVotesAgainst * (0.8 + awareness * 0.15));
 
-        // Les personnalités les plus stratégiques prennent davantage l'initiative,
-        // sans modifier leur probabilité de réussite une fois la recherche lancée.
-        if (hasPersonality(bot, "opportuniste")) chance += 3;
-        if (hasPersonality(bot, "manipulateur")) chance += 2;
-        if (hasPersonality(bot, "loyalParano")) chance += 1;
-        if (hasPersonality(bot, "discret")) chance -= 1;
-
-        return clamp(chance, 8, 20);
+        // Un bot très loyal peut être moins enclin à chercher une protection
+        // individuelle quand son alliance le protège réellement ; la loyauté
+        // n'empêche jamais une recherche en cas de danger sérieux.
+        const hasTrustedCover = team.some(member => member.id !== bot.id
+          && shareAlliance(bot.id, member.id) && getRelation(bot.id, member.id) >= 5);
+        if (hasTrustedCover && chance < 18) chance -= Math.max(0, loyalty - 5) * 0.35;
+        return clamp(chance, 4, 38);
       }
 
       function simulateBotIdolSearches(teamBots) {
         if (!Array.isArray(teamBots) || roster.length < 5) return;
-        // Un seul essai par bot et par phase de camp. Dès qu'un bot trouve
-        // l'idole, canSearchForIdol/botCanSearchForIdol empêchent tout autre
-        // bot de trouver une seconde idole sur le même camp.
+        const teamMembers = roster.filter(p => p.tribe === (teamBots[0] && teamBots[0].tribe));
+        // Un seul essai par bot et par phase de camp ; la réussite reste calculée
+        // séparément par idolSearchChance(), selon l'intelligence stratégique.
         teamBots.forEach((bot) => {
           if (!botCanSearchForIdol(bot)) return;
-          const attemptChance = getBotIdolSearchAttemptChance(bot);
+          const attemptChance = getBotIdolSearchAttemptChance(bot, teamMembers);
           if (Math.random() * 100 >= attemptChance) return;
           botSearchForIdol(bot, false);
         });
@@ -6546,102 +6811,101 @@ const INCOMING_EVENTS = [
 
       function botShouldPlayIdol(bot, members, options = {}) {
         const idol = getPlayableIdol(bot.id);
-        if (!idol || roster.length < 5) return null;
+        if (!idol || roster.length < 5 || !Array.isArray(members) || members.length < 2) return null;
 
-        const strategy = (bot.stats && bot.stats.intelligenceStrategique) || 4;
-        const awareness = (bot.stats && bot.stats.lectureDesAutres) || 4;
+        const stats = bot.stats || {};
+        const strategy = Number(stats.intelligenceStrategique || 4);
+        const awareness = Number(stats.lectureDesAutres || 4);
+        const loyalty = Number(stats.loyaute || 4);
+        const social = Number(stats.capitalSocial || 4);
         const protectedIds = new Set(options.protectedIds || []);
         const reactionToPlayerPlay = !!options.reactionToPlayerPlay;
         const newlyProtectedId = options.newlyProtectedId || null;
 
-        // L'IA n'a jamais accès au vrai décompte des bulletins avant le dépouillement.
-        // Elle estime le danger à partir du même paysage social/stratégique que celui
-        // utilisé pour lire le Conseil : relations, alliances, rancunes, objectifs,
-        // influences et rapports de majorité. C'est une estimation, pas le tally réel.
-        const legalCandidates = members.filter((m) =>
-          !isCurrentIndividualImmunityHolder(m.id) && !protectedIds.has(m.id)
-        );
-        const perceivedDangerFor = (target) => {
+        // Danger perçu : aucune lecture du vrai bulletin ou du tally non révélé.
+        const legalCandidates = members.filter(m => !isCurrentIndividualImmunityHolder(m.id) && !protectedIds.has(m.id));
+        const perceivedDangerFor = target => {
           if (!target || isCurrentIndividualImmunityHolder(target.id) || protectedIds.has(target.id)) return 0;
-          return members
-            .filter((voter) => voter.id !== target.id)
+          return members.filter(voter => voter.id !== target.id)
             .reduce((sum, voter) => sum + computeVoteWeight(voter, target, members), 0);
         };
-        const dangerRows = legalCandidates.map((m) => ({ member: m, danger: perceivedDangerFor(m) }));
-        const avgDanger = dangerRows.length
-          ? dangerRows.reduce((sum, row) => sum + row.danger, 0) / dangerRows.length
-          : 0;
+        const dangerRows = legalCandidates.map(member => ({ member, danger: perceivedDangerFor(member) }));
+        const dangers = dangerRows.map(row => row.danger).filter(Number.isFinite).sort((a,b) => a-b);
+        const avgDanger = dangers.length ? dangers.reduce((a,b) => a+b, 0) / dangers.length : 0;
+        const medianDanger = dangers.length ? dangers[Math.floor(dangers.length / 2)] : 0;
         const ownDanger = perceivedDangerFor(bot);
+        const ownRank = dangerRows.filter(row => row.danger > ownDanger).length;
+        const dangerRatio = avgDanger > 0 ? ownDanger / avgDanger : 0;
 
-        // Après une idole publique du joueur, le bot ne « relance » sa décision que
-        // si la personne nouvellement protégée semblait réellement faire partie des
-        // cibles plausibles. Cela évite une seconde chance gratuite sans rapport avec
-        // ce qui vient de se passer.
+        // Une réaction à l'idole publique d'un adversaire n'est justifiée que si
+        // la cible protégée était réellement perçue comme menacée.
         if (reactionToPlayerPlay && newlyProtectedId) {
-          const protectedMember = members.find((m) => m.id === newlyProtectedId);
-          const protectedDangerWithoutShield = protectedMember
-            ? members.filter((voter) => voter.id !== protectedMember.id)
-                .reduce((sum, voter) => sum + computeVoteWeight(voter, protectedMember, members), 0)
-            : 0;
-          const referenceAvg = members.length
-            ? members.reduce((sum, m) => {
-                const d = members.filter((v) => v.id !== m.id)
-                  .reduce((x, v) => x + computeVoteWeight(v, m, members), 0);
-                return sum + d;
-              }, 0) / members.length
-            : 0;
-          if (!(referenceAvg > 0 && protectedDangerWithoutShield >= referenceAvg * 1.10)) return null;
+          const shielded = members.find(m => m.id === newlyProtectedId);
+          const shieldedDanger = shielded ? perceivedDangerFor(shielded) : 0;
+          if (!(avgDanger > 0 && shieldedDanger >= avgDanger * 1.08)) return null;
         }
 
-        const endangeredAlly = () => dangerRows
-          .filter(({ member }) => member.id !== bot.id)
-          .filter(({ member }) => shareAlliance(bot.id, member.id) || getRelation(bot.id, member.id) >= 6)
-          .filter(({ danger }) => avgDanger > 0 && danger >= avgDanger * 1.25)
-          .sort((a, b) => b.danger - a.danger)[0];
+        const allyCandidates = dangerRows.filter(row => row.member.id !== bot.id)
+          .filter(row => shareAlliance(bot.id, row.member.id) || getRelation(bot.id, row.member.id) >= 5)
+          .filter(row => avgDanger > 0 && row.danger >= Math.max(avgDanger * 1.12, medianDanger))
+          .map(row => {
+            const rel = getRelation(bot.id, row.member.id);
+            const alliance = shareAlliance(bot.id, row.member.id);
+            const allyStats = row.member.stats || {};
+            const rivalThreat = observableEndgameThreatScore(row.member, members);
+            const ownThreat = observableEndgameThreatScore(bot, members);
+            const juryRisk = Math.max(0, rivalThreat - ownThreat);
+            const allianceValue = (alliance ? 2.2 : 0) + Math.max(0, rel - 4) * 0.65 + social * 0.18 + loyalty * 0.16;
+            const strategicCost = juryRisk * (strategy >= 6 ? 0.055 : 0.035) + Math.max(0, Number(allyStats.intelligenceStrategique || 4) - 5) * 0.25;
+            return { ...row, value: row.danger * (0.72 + allianceValue * 0.07) - strategicCost };
+          })
+          .sort((a,b) => b.value - a.value);
+        const bestAlly = allyCandidates[0] || null;
 
-        // Une immunité individuelle rend inutile une idole sur soi. Un bot très
-        // lucide peut néanmoins utiliser son idole sur un allié qu'il perçoit en danger.
+        // Si le bot est immunisé, il ne peut utiliser l'idole que pour autrui.
         if (isCurrentIndividualImmunityHolder(bot.id) || protectedIds.has(bot.id)) {
-          if (strategy >= 7 && awareness >= 6) {
-            const ally = endangeredAlly();
-            if (ally && Math.random() < 0.45) return ally.member.id;
-          }
-          return null;
+          if (!bestAlly || strategy < 4 || awareness < 4) return null;
+          const allyChance = clamp(12 + strategy * 5 + awareness * 3 + loyalty * 2, 20, 82);
+          return Math.random() * 100 < allyChance ? bestAlly.member.id : null;
         }
 
-        const clearlyThreatened = avgDanger > 0 && ownDanger >= avgDanger * 1.45;
-        const threatened = avgDanger > 0 && ownDanger >= avgDanger * 1.20;
+        const severeThreat = avgDanger > 0 && (dangerRatio >= 1.42 || ownRank >= Math.max(1, dangerRows.length - 2));
+        const credibleThreat = avgDanger > 0 && (dangerRatio >= 1.16 || ownRank >= Math.max(1, dangerRows.length - 3));
+        const idolValue = roster.length <= 6 ? 1.12 : (roster.length <= 8 ? 1.06 : 1);
+        const saveThreshold = severeThreat ? 0.78 : credibleThreat ? 0.54 : 0.18;
+        let selfPlayChance = 0;
+        if (severeThreat) selfPlayChance = clamp(60 + strategy * 3.2 + awareness * 2.2, 72, 98);
+        else if (credibleThreat) selfPlayChance = clamp(28 + strategy * 4.1 + awareness * 2.5, 38, 88);
+        else if (dangerRatio >= 0.98 && ownRank >= Math.max(1, dangerRows.length - 2)) selfPlayChance = clamp(12 + strategy * 2.2 + awareness * 1.5, 18, 48);
+        selfPlayChance *= idolValue;
 
-        if (clearlyThreatened) {
-          const saveChance = clamp(65 + strategy * 3 + awareness * 2, 75, 97);
-          if (Math.random() * 100 < saveChance) return bot.id;
-        } else if (threatened) {
-          const saveChance = clamp(35 + strategy * 4 + awareness * 2, 45, 90);
-          if (Math.random() * 100 < saveChance) return bot.id;
-        } else {
-          // Sans menace crédible, le gaspillage reste rare. Après une idole publique
-          // du joueur, on ne gaspille jamais juste pour « répondre » théâtralement.
-          if (reactionToPlayerPlay) return null;
-          const wasteChance = strategy >= 8
-            ? clamp(4 + awareness * 1.5, 6, 16)
-            : strategy >= 6
-              ? clamp(2 + awareness, 3, 10)
-              : 2;
-          if (Math.random() * 100 >= wasteChance) {
-            if (strategy >= 7 && Math.random() < 0.45) {
-              const ally = endangeredAlly();
-              if (ally && ally.danger >= Math.max(avgDanger * 1.25, ownDanger * 1.15)) return ally.member.id;
-            }
-            return null;
-          }
-          return bot.id;
+        // La loyauté augmente le coût psychologique/stratégique d'un abandon d'allié,
+        // mais ne force jamais un bot à gaspiller sa propre chance de survie.
+        if (bestAlly && !severeThreat && bestAlly.danger > ownDanger * 1.12) {
+          const allyAdvantage = bestAlly.danger / Math.max(1, ownDanger);
+          const protectAllyChance = clamp(8 + strategy * 4 + awareness * 3 + social * 2 + loyalty * 1.5, 15, 78);
+          const protectAllyValue = bestAlly.value * (0.75 + strategy * 0.035);
+          const ownValue = ownDanger * (severeThreat ? 1.9 : credibleThreat ? 1.35 : 0.8);
+          if (allyAdvantage >= 1.2 && protectAllyValue > ownValue * (1.05 + loyalty * 0.025)
+              && Math.random() * 100 < protectAllyChance) return bestAlly.member.id;
         }
 
-        // S'il hésite à se sauver lui-même, un excellent lecteur peut encore préférer
-        // couvrir un allié nettement plus exposé selon sa perception du vote.
-        if (strategy >= 7 && awareness >= 6 && threatened) {
-          const ally = endangeredAlly();
-          if (ally && ally.danger >= ownDanger * 1.15 && Math.random() < 0.45) return ally.member.id;
+        if (selfPlayChance > 0 && Math.random() * 100 < clamp(selfPlayChance, 0, 98)) return bot.id;
+
+        // En cas de menace ambiguë, les meilleurs lecteurs peuvent protéger un
+        // allié réellement exposé ; les bots peu lucides ne reçoivent pas cette
+        // information gratuitement.
+        if (!reactionToPlayerPlay && bestAlly && strategy >= 5 && awareness >= 5
+            && bestAlly.danger >= Math.max(avgDanger * 1.3, ownDanger * 1.25)) {
+          const fallbackChance = clamp(5 + strategy * 3 + awareness * 2 + loyalty, 12, 58);
+          if (Math.random() * 100 < fallbackChance) return bestAlly.member.id;
+        }
+
+        // Un bot peut parfois se tromper et jouer trop tôt, mais les erreurs sont
+        // rares et diminuent avec sa capacité de lecture et son intelligence.
+        if (!reactionToPlayerPlay && !credibleThreat) {
+          const wasteChance = clamp(10 - strategy * 0.8 - awareness * 0.45, 1, 7);
+          if (Math.random() * 100 < wasteChance) return bot.id;
         }
         return null;
       }
@@ -6722,6 +6986,9 @@ const INCOMING_EVENTS = [
         idol.holderId = null;
         syncLegacyIdolInventories();
         if (wasPlayerIdol) updateBotsAfterPlayerIdolPlayed();
+        // L'option de réapparition s'applique aussi lorsqu'une idole est jouée,
+        // et pas uniquement lorsqu'un détenteur quitte le jeu avec elle.
+        maybeRespawnPostMergeIdol("played");
         return true;
       }
 
@@ -6996,8 +7263,13 @@ const INCOMING_EVENTS = [
           camp2: campL("Vie au camp","Camp Life"),
           "camp2-emergency": campL("Vie au camp — mesures d'urgence","Camp Life — Emergency Strategy"),
           council: campL("Conseil de tribu","Tribal Council"),
+          spectator: campL("Mode spectateur","Spectator mode"),
         };
         gamePhaseLabel.textContent = labels[gameState.phase] || "";
+        const spectatorView = !!gameState.spectatorMode;
+        if (btnOpenObservatory) btnOpenObservatory.style.display = spectatorView ? "inline-flex" : "none";
+        if (btnOpenRelations) btnOpenRelations.style.display = spectatorView ? "none" : "";
+        if (btnOpenAlliances) btnOpenAlliances.style.display = spectatorView ? "none" : "";
         gameBudgetBox.style.display = (gameState.phase === "challenge" || gameState.phase === "council") ? "none" : "flex";
         gameBudgetValue.textContent = gameState.budget;
       }
@@ -7306,6 +7578,34 @@ const INCOMING_EVENTS = [
       // que les cibles fixées par le joueur — donc pris en compte automatiquement
       // par resolveCouncil() ET par le hint affiché au joueur avant son vote.
       // ------------------------------------------------------------------
+      // Si une cible est soupçonnée de posséder une idole, une alliance peut
+      // répartir une partie de ses bulletins sur une cible de secours. La décision
+      // dépend des indices connus par chaque votant et de ses statistiques ; elle
+      // ne consulte jamais l'inventaire réel de la cible.
+      function chooseIdolAwareVoteTarget(voter, primaryTarget, members) {
+        if (!voter || voter.isPlayer || !primaryTarget || !Array.isArray(members)) return primaryTarget ? primaryTarget.id : null;
+        const knowledge = gameState.botKnowledge && gameState.botKnowledge[voter.id];
+        const suspicion = Number(knowledge && knowledge.idolSuspicion && knowledge.idolSuspicion[primaryTarget.id] || 0);
+        const stats = voter.stats || {};
+        const strategy = Number(stats.intelligenceStrategique || 4);
+        const awareness = Number(stats.lectureDesAutres || 4);
+        if (suspicion < 55 || strategy < 4 || members.length < 5) return primaryTarget.id;
+
+        const alternatives = getCouncilEligibleTargets(voter, members)
+          .filter(candidate => candidate.id !== primaryTarget.id)
+          .filter(candidate => !shareAlliance(voter.id, candidate.id) && getRelation(voter.id, candidate.id) < 6)
+          .sort((a,b) => computeVoteWeight(voter, b, members) - computeVoteWeight(voter, a, members));
+        if (!alternatives.length) return primaryTarget.id;
+
+        const splitChance = clamp(10 + strategy * 3.2 + awareness * 2.0 + (suspicion - 50) * 0.32, 12, 42);
+        // Répartition stable par votant : les membres ne changent pas de cible à
+        // chaque calcul et le split reste prévisible pour ceux qui le coordonnent.
+        const bucket = String(voter.id).split("").reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 100, 7);
+        if (bucket >= splitChance) return primaryTarget.id;
+        recordMemory(voter.id, { type: "idol_aware_vote_split", withId: primaryTarget.id, alternatives: [alternatives[0].id] });
+        return alternatives[0].id;
+      }
+
       function simulateBotAllianceCoordination() {
         gameState.allianceFixedTargets = gameState.allianceFixedTargets || {};
         const player = gameState.participants.find((p) => p.isPlayer);
@@ -7418,7 +7718,8 @@ const INCOMING_EVENTS = [
 
           // Priorité à la fouille d'idole si le bot n'en a pas déjà une et qu'il est
           // assez stratège pour y penser à temps ; sinon il retourne sa veste.
-          if (!hasIdol && strategy >= 4 && Math.random() < 0.5 && botCanSearchForIdol(bot)) {
+          const emergencySearchChance = clamp(0.12 + strategy * 0.055 + ((bot.stats && bot.stats.lectureDesAutres) || 4) * 0.025, 0.2, 0.78);
+          if (!hasIdol && strategy >= 3 && Math.random() < emergencySearchChance && botCanSearchForIdol(bot)) {
             const foundEmergencyIdol = botSearchForIdol(bot, true);
             // S'il trouve l'idole, sa réaction de survie est accomplie. S'il échoue,
             // il ne reste plus passif : il poursuit immédiatement avec son plan B.
@@ -11790,9 +12091,10 @@ const INCOMING_EVENTS = [
               const voter = members.find((m) => m.id === mid);
               if (!voter) return;
               voterAlliancePlans[mid] = voterAlliancePlans[mid] || [];
+              const voteTargetId = chooseIdolAwareVoteTarget(voter, target, members);
               voterAlliancePlans[mid].push({
                 allianceId,
-                targetId,
+                targetId: voteTargetId,
                 score: alliancePlanScoreFor(voter, alliance, target)
               });
             });
@@ -12033,7 +12335,7 @@ const INCOMING_EVENTS = [
 
         // Si l'éliminé détenait une idole, elle disparaît avec lui. Après la fusion,
         // une nouvelle idole peut réapparaître si l'option est active.
-        const lostIdol = (gameState.idols || []).find(i => i.holderId === eliminatedId && idolIsPlayable(i));
+        const lostIdols = (gameState.idols || []).filter(i => i.holderId === eliminatedId && idolIsPlayable(i));
 
         // Historique des éliminations : permet au bilan final de savoir si le
         // joueur a correctement visé une cible, notamment une cible qui
@@ -12046,13 +12348,52 @@ const INCOMING_EVENTS = [
           eliminatedId,
           eliminatedName: eliminated ? eliminated.name : "?",
           playerVotedForEliminated: !!(decisivePlayerVote && decisivePlayerVote.targetId === eliminatedId),
-          eliminatedHadUnusedPlayableIdol: !!lostIdol
+          eliminatedHadUnusedPlayableIdol: lostIdols.length > 0
         });
 
-        if (lostIdol) {
-          lostIdol.status = "removed";
-          lostIdol.holderId = null;
-        }
+        // Historique complet du scrutin décisif pour l'Observatoire (lecture seule).
+        // On capture les choix exacts avant le retrait de la personne éliminée.
+        gameState.councilVoteHistory = gameState.councilVoteHistory || [];
+        const decisiveChoicesForHistory = gameState._lastCouncilVoterChoices || {};
+        const decisiveTallyForHistory = gameState._lastCouncilVotes || {};
+        const councilVoters = Object.entries(decisiveChoicesForHistory).map(([voterId, targetId]) => {
+          const voter = members.find(person => person && person.id === voterId);
+          const target = members.find(person => person && person.id === targetId);
+          if (!voter || !target) return null;
+          return {
+            voterId,
+            voterName: voter.name || voterId,
+            targetId,
+            targetName: target.name || targetId,
+            canceled: Number(decisiveTallyForHistory[targetId] || 0) === 0
+          };
+        }).filter(Boolean);
+        const rawCouncilTally = {};
+        const councilTargetNames = {};
+        councilVoters.forEach(vote => {
+          rawCouncilTally[vote.targetId] = (rawCouncilTally[vote.targetId] || 0) + 1;
+          councilTargetNames[vote.targetId] = vote.targetName;
+        });
+        const councilTribeId = members.length ? members[0].tribe : null;
+        const councilTribeName = councilTribeId !== null && councilTribeId !== undefined
+          ? (TRIBE_NAMES[councilTribeId] || `${campL("Tribu","Tribe")} ${Number(councilTribeId) + 1}`)
+          : "";
+        gameState.councilVoteHistory.push({
+          day: gameState.day,
+          tribe: councilTribeName,
+          eliminatedId,
+          eliminatedName: eliminated ? (eliminated.name || eliminatedId) : "?",
+          votes: councilVoters,
+          rawTally: rawCouncilTally,
+          targetNames: { ...councilTargetNames },
+          finalTally: { ...decisiveTallyForHistory }
+        });
+
+        // Toutes les idoles encore jouables du joueur éliminé disparaissent avec lui.
+        lostIdols.forEach(idol => {
+          idol.status = "removed";
+          idol.holderId = null;
+        });
         syncLegacyIdolInventories();
 
         // Bilan campL("trahisons effectuées", "betrayals made") : on ne compte une trahison que si le
@@ -12251,7 +12592,7 @@ const INCOMING_EVENTS = [
 
         // Retire l'éliminé du roster (source de vérité), de la tribu, et de toutes les alliances.
         roster = roster.filter((r) => r.id !== eliminatedId);
-        if (lostIdol && gameState.merged) maybeRespawnPostMergeIdol("holder_eliminated");
+        if (lostIdols.length && gameState.merged) maybeRespawnPostMergeIdol("holder_eliminated");
         syncLegacyIdolInventories();
         const tribeIdx = window.OUTWIT_TEAMS.findIndex((t) => t.members.some((m) => m.id === eliminatedId));
         if (tribeIdx >= 0) {
@@ -12688,6 +13029,7 @@ const INCOMING_EVENTS = [
         gameState.spectatorMode = true;
         gameState.spectatorModeStartedAtDay = gameState.day;
         gameState.phase = "spectator";
+        updateGameHeader();
         const heading = document.createElement("div");
         heading.className = "game-result is-success";
         heading.innerHTML = `<p><strong>${campL("👁️ Mode spectateur activé", "👁️ Spectator mode enabled")}</strong></p><p>${campL("Ton élimination reste définitive. Tu peux observer la suite de la saison sans intervenir.", "Your elimination is permanent. You can watch the rest of the season without influencing it.")}</p>`;
@@ -12906,7 +13248,6 @@ const INCOMING_EVENTS = [
             personality: Array.isArray(eliminatedBot.personality) ? [...eliminatedBot.personality] : assignPersonalities(eliminatedBot.stats || statsForParticipantId(eliminatedBot.id) || {}),
             stats: { ...(eliminatedBot.stats || statsForParticipantId(eliminatedBot.id) || {}) }
           });
-          maybeRespawnPostMergeIdol("holder_eliminated");
         }
       }
 
@@ -14653,9 +14994,10 @@ const INCOMING_EVENTS = [
               const voter = members.find((m) => m.id === mid);
               if (!voter) return;
               voterAlliancePlans[mid] = voterAlliancePlans[mid] || [];
+              const voteTargetId = chooseIdolAwareVoteTarget(voter, target, members);
               voterAlliancePlans[mid].push({
                 allianceId,
-                targetId,
+                targetId: voteTargetId,
                 score: alliancePlanScoreFor(voter, alliance, target)
               });
             });
@@ -14792,6 +15134,8 @@ const INCOMING_EVENTS = [
 
         let eliminatedId = tiedIds[0];
         let tieNote = "";
+        let decisiveHistoryChoices = { ...voterChoices };
+        let decisiveHistoryTally = { ...votes };
         if (tiedIds.length === 1) {
           scoreResolvedCouncilVotes(voterChoices, eliminatedId);
         }
@@ -14802,11 +15146,47 @@ const INCOMING_EVENTS = [
           const resolved = resolveCouncilTieSync(tiedIds, members);
           eliminatedId = resolved.eliminatedId;
           revoteVoteEntries = resolved.revoteVoteEntries || [];
+          if (resolved.revoteChoices && resolved.revoteTally) {
+            decisiveHistoryChoices = { ...resolved.revoteChoices };
+            decisiveHistoryTally = { ...resolved.revoteTally };
+          }
           tieNote = campL(` (égalité — ${resolved.extraTallyText})`, ` (tie — ${resolved.extraTallyText})`);
         }
 
         const eliminated = members.find((m) => m.id === eliminatedId);
         if (!eliminated) return null;
+
+        // Historique de l'Observatoire : les Conseils de tribus rivales sont
+        // enregistrés eux aussi, même lorsqu'aucun joueur humain n'y participe.
+        const rivalHistoryVotes = Object.entries(decisiveHistoryChoices).map(([voterId, targetId]) => {
+          const voter = members.find(m => m.id === voterId);
+          const target = members.find(m => m.id === targetId);
+          if (!voter || !target) return null;
+          return {
+            voterId,
+            voterName: voter.name || voterId,
+            targetId,
+            targetName: target.name || targetId,
+            canceled: Number(decisiveHistoryTally[targetId] || 0) === 0
+          };
+        }).filter(Boolean);
+        const rivalRawTally = {};
+        const rivalTargetNames = {};
+        rivalHistoryVotes.forEach(vote => {
+          rivalRawTally[vote.targetId] = (rivalRawTally[vote.targetId] || 0) + 1;
+          rivalTargetNames[vote.targetId] = vote.targetName;
+        });
+        gameState.councilVoteHistory = gameState.councilVoteHistory || [];
+        gameState.councilVoteHistory.push({
+          day: gameState.day,
+          tribe: team.name || "",
+          eliminatedId,
+          eliminatedName: eliminated.name || eliminatedId,
+          votes: rivalHistoryVotes,
+          rawTally: rivalRawTally,
+          targetNames: rivalTargetNames,
+          finalTally: { ...decisiveHistoryTally }
+        });
 
         const pronounFor = (m) => (m && m.sexe === "H" ? "lui" : "elle");
         const tally = Object.entries(votes)
@@ -14839,6 +15219,7 @@ const INCOMING_EVENTS = [
         // exactement la même mécanique que resolveCouncil().
         roster = roster.filter((r) => r.id !== eliminatedId);
         team.members = team.members.filter((m) => m.id !== eliminatedId);
+        if (lostRivalIdols.length && gameState.merged) maybeRespawnPostMergeIdol("holder_eliminated");
         alliances.forEach((a) => { a.memberIds = a.memberIds.filter((id) => id !== eliminatedId); });
         alliances = alliances.filter((a) => a.memberIds.length >= 2);
         dedupeEquivalentAlliances();
@@ -14939,10 +15320,10 @@ const INCOMING_EVENTS = [
           return { targetLabel: target ? target.name : "?", canceled: false };
         });
         if (newTiedIds.length === 1) {
-          return { eliminatedId: newTiedIds[0], extraTallyText: campL("revote","revote"), revoteVoteEntries };
+          return { eliminatedId: newTiedIds[0], extraTallyText: campL("revote","revote"), revoteVoteEntries, revoteChoices: voterChoices2, revoteTally: votes2 };
         }
         const drawnLoser = revoters[Math.floor(Math.random() * revoters.length)];
-        return { eliminatedId: drawnLoser.id, extraTallyText: campL("nouvelle égalité au revote, tirage au sort","another tie on the revote, random draw"), revoteVoteEntries };
+        return { eliminatedId: drawnLoser.id, extraTallyText: campL("nouvelle égalité au revote, tirage au sort","another tie on the revote, random draw"), revoteVoteEntries, revoteChoices: voterChoices2, revoteTally: votes2 };
       }
 
 
